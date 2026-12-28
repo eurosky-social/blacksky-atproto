@@ -1,6 +1,7 @@
 import type { ConnectRouter } from '@connectrpc/connect'
 import type pg from 'pg'
 import type { IdResolver } from '@atproto/identity'
+import { dataplaneLogger } from '../../../logger.js'
 import { Service } from '../../../proto/bsky_connect.js'
 import type { Database } from '../db/index.js'
 import activitySubscription from './activity-subscription.js'
@@ -11,6 +12,7 @@ import bookmarks from './bookmarks.js'
 import calendar from './calendar.js'
 import community from './community.js'
 import drafts from './drafts.js'
+import { logErrors } from './error-log.js'
 import feedGens from './feed-gens.js'
 import feeds from './feeds.js'
 import follows from './follows.js'
@@ -42,7 +44,7 @@ export default (
     membershipPool?: pg.Pool,
   ) =>
   (router: ConnectRouter) =>
-    router.service(Service, {
+    logErrors(router, dataplaneLogger).service(Service, {
       ...activitySubscription(db),
       ...atmosphere(db),
       ...blocks(db),
